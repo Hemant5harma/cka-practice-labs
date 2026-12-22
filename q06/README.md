@@ -1,12 +1,14 @@
 # Q06 · Bring a new cluster online
 
-**Environment**   kind-harbor-net
-
-Run once from the repository root.
+**Standalone lab** · CNI-free kind cluster. Read `bash q6 --q` first. Use only a disposable environment.
 
 ```bash
-bash setup.sh 6
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q6 -o q6
+bash q6 --q
+bash q6 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 6
 The checker confirms the Calico version and pool. It adds a temporary deny rule in channel, removes it and tests the same address again.
 
 ```bash
-bash answer.sh 6
+bash q6 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q6 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 6` and `bash answer.sh 6` in the repository root. [Full-kit solution](solution.md)

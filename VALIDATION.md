@@ -2,6 +2,12 @@
 
 This edition uses Bash for setup, reference solutions, checks and the Gateway cutover. The question resources remain standard Kubernetes YAML and the offline viewer runs in a browser.
 
+## Standalone commands
+
+All 15 files passed Bash syntax checks. The short and long forms of help, question and solution returned matching text. We exercised setup and grading on two disposable local kind clusters, separate from Killercoda. We checked the initial unsolved states, applied the kit's reference changes and reran the graders. Q5, Q7 and Q13 also passed reset and retry tests. Q13 rejected the broader amber policy. Q12 rejected an unfinished migration before cutover and served the required response on both sides of the Ingress removal.
+
+The Q3 host grader was tested with simulated command output. Its package installation and reboot still require a disposable Ubuntu VM. No hosted playground run is claimed.
+
 ## Coverage
 
 Two fresh, single-node kind clusters ran Kubernetes v1.34.0 with Docker Desktop. The tests used Git Bash on Windows, kind 0.30.0, kubectl 1.36.1 and Helm 3.18.6. We used the Bash scripts in this kit, including the setup for controllers. All 14 Kubernetes exercises passed checks on live resources after reconciliation. Question 03 has five simulated tests. A live installation and reboot on an Ubuntu 22.04 VM remain unverified.

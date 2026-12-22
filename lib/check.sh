@@ -7,7 +7,7 @@ inventory() {
 check_10() {
   need helm
   local x
-  [[ -s q10/rendered.yaml ]] || die 'Missing q10/rendered.yaml'
+  [[ -s lab10/rendered.yaml ]] || die 'Missing lab10/rendered.yaml'
   h repo list | awk -v url="$argo_url" '$1=="argo" && ($2==url || $2==url"/"){ok=1} END{exit !ok}' || die 'Missing official argo repository'
   ok 'Official argo repository'
   h list -n bridge --deployed --filter '^captain$' | awk '$1=="captain" && $2=="bridge" && /argo-cd-7[.]7[.]3[[:space:]]/{ok=1} END{exit !ok}' || die 'Expected captain with argo-cd-7.7.3 deployed in bridge'
@@ -15,7 +15,7 @@ check_10() {
   h get values captain -n bridge -o yaml | awk '/^[^ ]/ {crds=($0 ~ /^crds:[[:space:]]*$/)} crds && /^  install: false[[:space:]]*$/ {off=1} END{exit !off}' || die 'Expected crds.install=false in Helm values'
   ok 'Release disables CRDs'
   h get manifest captain -n bridge > "$tmp/live.yaml"
-  inventory q10/rendered.yaml > "$tmp/render"
+  inventory lab10/rendered.yaml > "$tmp/render"
   inventory "$tmp/live.yaml" > "$tmp/live"
   if grep -q 'UNEXPECTED-CRD' "$tmp/live" "$tmp/render"; then die 'CRDs present in rendered or installed resources'; fi
   [[ $(wc -l < "$tmp/render") -gt 10 ]] || die 'Incomplete rendered inventory'
@@ -26,9 +26,11 @@ check_10() {
 }
 check_11() {
   local mount claim
+  expect "$(jp '{.spec.persistentVolumeReclaimPolicy}/{.spec.capacity.storage}/{.spec.claimRef.namespace}/{.spec.claimRef.name}' pv archive-disk)" 'Retain/1Gi/archive/records' 'Original retained PV and claim'
   expect "$(jp '{.spec.volumeName}|{.spec.storageClassName}|{.spec.accessModes[*]}|{.spec.resources.requests.storage}|{.status.phase}' -n archive pvc records)" \
     'archive-disk||ReadWriteOnce|512Mi|Bound' 'Classless 512Mi RWO claim bound to archive-disk'
   ready archive catalog 1
+  expect "$(jp '{.spec.template.spec.containers[?(@.name=="catalog")].image}' -n archive deploy catalog)" 'mariadb:11.4' 'Starter database image'
   mount=$(jp '{.spec.template.spec.containers[?(@.name=="catalog")].volumeMounts[?(@.mountPath=="/var/lib/mysql")].name}' -n archive deploy catalog)
   [[ -n $mount ]] || die 'Missing MariaDB data mount'
   claim=$(jp "{.spec.template.spec.volumes[?(@.name==\"$mount\")].persistentVolumeClaim.claimName}" -n archive deploy catalog)
@@ -69,10 +71,15 @@ check_12() {
 }
 check_13() {
   local name spec expected
-  (cd q13 && sha256sum -c checksums.sha256) || die 'Restore all three policy samples unchanged'
+  (cd lab13 && sha256sum -c - <<'HASHES'
+b590090c11c2fad2ce7a1d3f52c0af13b4e70d6b198a8bd42f1d9cedf70a0e07  amber.yaml
+abc4505e8c6ef6fb459cdc6355f5f3bf83671cf534e9d1d3e287ca14b1a2a9e0  indigo.yaml
+d363f2599da63b8804a2daa879e85d5edce7eb1c92a649a3eb5df23b7315d794  jade.yaml
+HASHES
+  ) || die 'Restore all three policy samples unchanged'
   name=$(jp '{.items[*].metadata.name}' -n vault networkpolicy)
   expect "$name" entry-indigo 'One narrow policy in vault'
-  expected=$(k create -f q13/indigo.yaml --dry-run=client -o 'jsonpath={.spec}')
+  expected=$(k create -f lab13/indigo.yaml --dry-run=client -o 'jsonpath={.spec}')
   spec=$(jp '{.spec}' -n vault networkpolicy entry-indigo)
   expect "$spec" "$expected" 'Exact selector, peer and port semantics'
   stock_traffic deny
@@ -85,8 +92,8 @@ check_14() {
   [[ $(wc -l < "$tmp/definitions.txt") -ge 7 ]] || die 'Incomplete cert-manager CRDs on the cluster'
   k explain certificate.spec.subject --api-version=cert-manager.io/v1 > "$tmp/subject.txt"
   for file in definitions.txt subject.txt; do
-    [[ -s q14/$file ]] || die "Missing or empty q14/$file"
-    normalize "q14/$file" > "$tmp/saved"
+    [[ -s lab14/$file ]] || die "Missing or empty lab14/$file"
+    normalize "lab14/$file" > "$tmp/saved"
     normalize "$tmp/$file" > "$tmp/current"
     diff -q "$tmp/saved" "$tmp/current" || die "$file does not match current kubectl output"
     ok "$file matches current kubectl output"

@@ -1,12 +1,14 @@
 # Q02 · Publish the radar health endpoint
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Helm 3 and curl for Traefik. Use only a disposable environment.
 
 ```bash
-bash setup.sh 2
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q2 -o q2
+bash q2 --q
+bash q2 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 2
 The checker verifies the rule and makes a real HTTP request through Traefik. A matching status with the wrong backend text fails.
 
 ```bash
-bash answer.sh 2
+bash q2 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q2 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 2` and `bash answer.sh 2` in the repository root. [Full-kit solution](solution.md)

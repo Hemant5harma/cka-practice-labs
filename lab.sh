@@ -15,6 +15,7 @@ case ${1:-} in -h|--help|'') usage; exit 0;; esac
 action=$1
 n=$((10#$2))
 printf -v dir 'q%02d' "$n"
+if (( n >= 10 )); then dir="lab$n"; fi
 case "$action" in
   show) cat "$dir/README.md"; exit;;
   setup|solve|check) ;;

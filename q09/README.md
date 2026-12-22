@@ -1,12 +1,14 @@
 # Q09 · Give the courier scheduling priority
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Access to create PriorityClasses. Use only a disposable environment.
 
 ```bash
-bash setup.sh 9
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q9 -o q9
+bash q9 --q
+bash q9 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 9
 The checker recalculates the highest eligible priority, checks preemption and verifies that courier rolled out without changing board.
 
 ```bash
-bash answer.sh 9
+bash q9 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q9 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 9` and `bash answer.sh 9` in the repository root. [Full-kit solution](solution.md)

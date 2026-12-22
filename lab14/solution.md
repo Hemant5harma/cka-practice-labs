@@ -23,9 +23,9 @@ Keep the header and match both API suffixes. Filtering complete default rows pre
 ```bash
 kubectl get crd | awk \
   'NR==1 || $1 ~ /^[^.]+\.(acme\.)?cert-manager\.io$/' \
-  > q14/definitions.txt
+  > lab14/definitions.txt
 kubectl explain certificate.spec.subject \
-  --api-version=cert-manager.io/v1 > q14/subject.txt
+  --api-version=cert-manager.io/v1 > lab14/subject.txt
 ```
 
 ## Inspect the contents of both files
@@ -33,10 +33,10 @@ kubectl explain certificate.spec.subject \
 Expect the original header and six definitions in this pinned installation. The other file must describe subject and its nested attributes. Compare its complete contents with a fresh query.
 
 ```bash
-cat q14/definitions.txt
-head -n 18 q14/subject.txt
+cat lab14/definitions.txt
+head -n 18 lab14/subject.txt
 kubectl explain certificate.spec.subject \
-  --api-version=cert-manager.io/v1 | diff - q14/subject.txt
+  --api-version=cert-manager.io/v1 | diff - lab14/subject.txt
 ```
 
 ## Grade your attempt

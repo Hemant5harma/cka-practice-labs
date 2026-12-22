@@ -59,7 +59,7 @@ spec:
 Apply both objects. Confirm listener Programmed, route Accepted and ResolvedRefs. Once Envoy is ready, forward its Service directly. Local kind has no external load balancer.
 
 ```bash
-kubectl apply -f q12/answer.yaml
+kubectl apply -f lab12/answer.yaml
 kubectl -n quay describe gateway breakwater
 kubectl -n quay describe httproute cargo
 label=gateway.envoyproxy.io/owning-gateway-name

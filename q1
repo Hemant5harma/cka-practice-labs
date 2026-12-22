@@ -9,12 +9,12 @@ help_text() {
 CKA PRACTICE  /  Q1    Horizontal Pod Autoscaling
 Use an existing disposable Kubernetes playground with kubectl configured.
 
-  bash q1 --setup       Prepare the lab and show the question
-  bash q1 --check       Score your work on the active cluster
-  bash q1 --question    Read the question again
-  bash q1 --solution    Print a worked example without applying it
-  bash q1 --reset       Remove the Q1 answer and restore the starter workload
-  bash q1 --help        Show commands
+  bash q1 --s    --setup       Prepare the lab and show the question
+  bash q1 --c    --check       Score your work on the active cluster
+  bash q1 --q    --question    Read the question again
+  bash q1 --so   --solution    Print the solution without applying it
+  bash q1 --r    --reset       Remove the answer and restore the starter
+  bash q1 --h    --help        Show commands
 
 Setup asks before adding a missing cluster-wide Metrics Server.
 HELP
@@ -34,7 +34,7 @@ Create one HorizontalPodAutoscaler in namespace tide.
   Scale-down       45-second stabilization window
 
 Verify that the HPA reads live CPU and the replicas are ready.
-Grade your work with   bash q1 --check
+Grade your work with   bash q1 --c
 QUESTION
 }
 answer() {
@@ -93,12 +93,12 @@ GUIDE
 
 (( $# <= 1 )) || fail 'Use one option. Run bash q1 --help.'
 case ${1:---help} in
-  --help|-h|help) help_text; exit 0 ;;
-  --question|question|show) question; exit 0 ;;
-  --solution|solution) solution; exit 0 ;;
-  --setup|setup) action=setup ;;
-  --check|check) action=check ;;
-  --reset|reset) action=reset ;;
+  --h|--help|-h|help) help_text; exit 0 ;;
+  --q|--question|question|show) question; exit 0 ;;
+  --so|--solution|solution) solution; exit 0 ;;
+  --s|--setup|setup) action=setup ;;
+  --c|--check|check) action=check ;;
+  --r|--reset|reset) action=reset ;;
   solve) action=solve ;; # Original explicit create-only shortcut.
   *) fail 'Unknown option. Run bash q1 --help.' ;;
 esac

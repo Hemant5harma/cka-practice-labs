@@ -1,12 +1,14 @@
 # Q15 · Enforce TLS 1.3 at customs
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · OpenSSL and TLS 1.3 capable curl. Use only a disposable environment.
 
 ```bash
-bash setup.sh 15
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q15 -o q15
+bash q15 --q
+bash q15 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 15
 The checker uses the lab certificate. TLS 1.3 must return the expected site and TLS 1.2 must fail specifically with a protocol alert.
 
 ```bash
-bash answer.sh 15
+bash q15 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q15 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 15` and `bash answer.sh 15` in the repository root. [Full-kit solution](solution.md)

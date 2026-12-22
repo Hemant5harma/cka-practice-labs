@@ -53,11 +53,13 @@ kubectl -n ledger rollout status deploy/recorder
 Compare the file and the reader logs on the single replica. Wait for a new ship record. A static first line does not prove the stream works.
 
 ```bash
-kubectl -n ledger exec deploy/recorder -c recorder -- \
+pod=$(kubectl -n ledger get pod -l app=recorder \
+  -o go-template='{{range .items}}{{if not .metadata.deletionTimestamp}}{{.metadata.name}}{{end}}{{end}}')
+kubectl -n ledger exec "$pod" -c recorder -- \
   tail -n 2 /var/log/cargo.log
-kubectl -n ledger logs deploy/recorder -c reader --tail=2
+kubectl -n ledger logs "$pod" -c reader --tail=2
 sleep 4
-kubectl -n ledger logs deploy/recorder -c reader --tail=2
+kubectl -n ledger logs "$pod" -c reader --tail=2
 ```
 
 ## Grade your attempt

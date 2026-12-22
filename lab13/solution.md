@@ -15,7 +15,7 @@ kubectl get ns --show-labels
 kubectl -n fleet get pods --show-labels
 kubectl -n visitor get pods --show-labels
 kubectl -n vault get deploy stock -o yaml
-cat q13/*.yaml
+cat lab13/*.yaml
 ```
 
 ## Choose the single combined peer
@@ -43,7 +43,7 @@ spec:
 Wait for policy propagation. Expect harbor-stock from the approved scanner. The two controls should time out. A command error or missing Pod is inconclusive.
 
 ```bash
-kubectl create -f q13/indigo.yaml
+kubectl create -f lab13/indigo.yaml
 ip=$(kubectl -n vault get pod -l app=stock \
   -o jsonpath='{.items[0].status.podIP}')
 probe() {

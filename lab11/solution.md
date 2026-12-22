@@ -12,7 +12,7 @@ Confirm the PV is Available with the correct access mode. Locate the incomplete 
 
 ```bash
 kubectl get pv archive-disk -o yaml
-cat q11/starter.yaml
+cat lab11/starter.yaml
 ```
 
 ## Select the retained volume
@@ -40,8 +40,8 @@ spec:
 Compare the supplied answer with the starter. The second document uses claimName records under volume files. Preserve the data path and the existing readiness probe.
 
 ```bash
-grep -A 4 'volumes:' q11/answer.yaml
-kubectl apply -f q11/answer.yaml
+grep -A 4 'volumes:' lab11/answer.yaml
+kubectl apply -f lab11/answer.yaml
 kubectl -n archive rollout status deploy/catalog
 ```
 

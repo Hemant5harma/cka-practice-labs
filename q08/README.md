@@ -1,12 +1,14 @@
 # Q08 · Make the visitor kiosk reachable
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Cluster with NodePort networking. Use only a disposable environment.
 
 ```bash
-bash setup.sh 8
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q8 -o q8
+bash q8 --q
+bash q8 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 8
 The checker reads the assigned port and sends a request from the probe Pod through the node IP. It expects the nginx home page.
 
 ```bash
-bash answer.sh 8
+bash q8 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q8 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 8` and `bash answer.sh 8` in the repository root. [Full-kit solution](solution.md)

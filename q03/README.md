@@ -1,12 +1,14 @@
 # Q03 · Prepare a container runtime node
 
-**Environment**   Ubuntu 22.04 AMD64 VM
-
-Run once from the repository root.
+**Standalone lab** · Ubuntu 22.04 AMD64 VM with Docker, systemd, curl and reboot access. Use only a disposable environment.
 
 ```bash
-bash setup.sh 3
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q3 -o q3
+bash q3 --q
+bash q3 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 3
 This is a host check. It compares boot IDs, installed package version, service state, file contents and all four running kernel values. Use the same VM after reboot.
 
 ```bash
-bash answer.sh 3
+bash q3 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q3 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 3` and `bash answer.sh 3` in the repository root. [Full-kit solution](solution.md)

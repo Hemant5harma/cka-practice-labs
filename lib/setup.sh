@@ -71,7 +71,7 @@ setup_question() {
       absent gatewayclass harbor-eg
       k create -f "$dir/class.yaml"
       ;;
-    13) ready tigera-operator tigera-operator;;
+    13) echo 'This lab requires a CNI that enforces NetworkPolicy.';;
     14)
       present=$(k get ns cert-manager --ignore-not-found -o name)
       if [[ -z "$present" ]]; then

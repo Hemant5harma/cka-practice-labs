@@ -1,13 +1,14 @@
 # Q01 · Scale a forecast service
 
-Open a disposable Kubernetes playground and run these commands in its terminal.
+**Standalone lab** · Existing practice cluster with Metrics API or permission to install it. Use only a disposable environment.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q1 -o q1
-bash q1 --setup
+bash q1 --q
+bash q1 --s
 ```
 
-If prompted, approve the lab-only Metrics Server installation with `y` on a disposable cluster. [Setup details](../README.md#try-q1-with-one-bash-file)
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -20,9 +21,7 @@ If prompted, approve the lab-only Metrics Server installation with `y` on a disp
 The checker reads the target, replica range, CPU policy and stabilization window, then requires live CPU metrics and a ready Deployment.
 
 ```bash
-bash q1 --check
+bash q1 --c
 ```
 
-Run `bash q1 --solution` for a printable example. If you are using the full kind kit instead, use `bash setup.sh 1` and `bash answer.sh 1` in the repository root.
-
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q1 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 1` and `bash answer.sh 1` in the repository root. [Full-kit solution](solution.md)

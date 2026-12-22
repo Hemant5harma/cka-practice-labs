@@ -1,17 +1,23 @@
-Harbor 15 | live Bash verification
-Successful checks after rollouts settled. The Q03 host checks below use simulated inputs.
+Harbor 15 | Standalone Bash checks on disposable local clusters
+Q3 uses simulated host data. All other checks query live Kubernetes resources.
 
-  OK   HPA target
-  OK   Minimum, maximum and downscale window
-  OK   CPU utilization target
-  OK   CPU reading 0%
-  OK   tide/forecast has 2 updated, ready replicas
-PASS Q01 - all automated checks succeeded
 
+CKA PRACTICE  /  Q1     kubernetes-admin@kubernetes
+  [OK]    HPA name   forecast-scale
+  [OK]    Target   apps/v1/Deployment/forecast
+  [OK]    Minimum replicas   2
+  [OK]    Maximum replicas   5
+  [OK]    CPU utilization   60%
+  [OK]    Downscale window (seconds)   45
+  [OK]    Live CPU 0%, 2 replicas ready
+
+  Score   7/7 (100%)  |  PASS
+
+CKA PRACTICE  /  Q2    kubernetes-admin@kubernetes
   OK   Ingress class, host, path and Service port
-  OK   HTTP 200 on http://127.0.0.1:19546/status
+  OK   HTTP 200 on http://127.0.0.1:30916/status
   OK   Backend response contains harbor-beacon
-PASS Q02 - all automated checks succeeded
+PASS Q2  |  All automated checks passed.
 
 PASS simulated Q03 case valid
 PASS simulated Q03 case no-reboot
@@ -19,19 +25,22 @@ PASS simulated Q03 case disabled
 PASS simulated Q03 case wrong-live
 PASS simulated Q03 case missing-file-value
 
+CKA PRACTICE  /  Q4    kubernetes-admin@kubernetes
   OK   press/bulletin has 3 updated, ready replicas
   OK   Application requests and limits
   OK   Init requests and limits
-PASS Q04 - all automated checks succeeded
+PASS Q4  |  All automated checks passed.
 
+CKA PRACTICE  /  Q5    kubernetes-admin@kubernetes
   OK   ledger/recorder has 1 updated, ready replicas
   OK   Two containers
   OK   Writer preserved
   OK   Reader image and command
   OK   Shared emptyDir
   OK   Log stream is advancing
-PASS Q05 - all automated checks succeeded
+PASS Q5  |  All automated checks passed.
 
+CKA PRACTICE  /  Q6    kind-harbor-net
   OK   tigera-operator/tigera-operator has 1 updated, ready replicas
   OK   Calico 1/1 nodes ready
   OK   Pod network
@@ -42,62 +51,61 @@ networkpolicy.networking.k8s.io/close-pier created
   OK   channel/probe blocked by timeout
 networkpolicy.networking.k8s.io "close-pier" deleted from channel namespace
   OK   channel/probe reached the expected backend
-PASS Q06 - all automated checks succeeded
+PASS Q6  |  All automated checks passed.
 
+CKA PRACTICE  /  Q7    kubernetes-admin@kubernetes
   OK   Provisioner and delayed binding
   OK   Exactly one default
   OK   dock-local is default
   OK   local-path-storage/local-path-provisioner has 1 updated, ready replicas
-PASS Q07 - all automated checks succeeded
+PASS Q7  |  All automated checks passed.
 
+CKA PRACTICE  /  Q8    kubernetes-admin@kubernetes
   OK   lobby/kiosk has 1 updated, ready replicas
   OK   kiosk declares 80/TCP
   OK   NodePort selector and port mapping
   OK   lobby/probe reached the expected backend
-PASS Q08 - all automated checks succeeded
+PASS Q8  |  All automated checks passed.
 
+CKA PRACTICE  /  Q9    kubernetes-admin@kubernetes
+  OK   Original routine priority
+  OK   Original urgent priority
   OK   Priority value and preemption
   OK   dispatch/courier has 1 updated, ready replicas
   OK   New priority on courier
   OK   Board unchanged
-PASS Q09 - all automated checks succeeded
+  OK   dispatch/board has 1 updated, ready replicas
+PASS Q9  |  All automated checks passed.
 
+CKA PRACTICE  /  Q10    kubernetes-admin@kubernetes
   OK   Official argo repository
   OK   Pinned captain release deployed
   OK   Release disables CRDs
   OK   Matching inventories, CRDs preinstalled and absent from release
   OK   bridge/captain-argocd-server has 1 updated, ready replicas
-PASS Q10 - all automated checks succeeded
+PASS Q10  |  All automated checks passed.
 
+CKA PRACTICE  /  Q11    kubernetes-admin@kubernetes
+  OK   Original retained PV and claim
   OK   Classless 512Mi RWO claim bound to archive-disk
   OK   archive/catalog has 1 updated, ready replicas
+  OK   Starter database image
   OK   Claim mounted in database data directory
   OK   MariaDB accepts connections and InnoDB is initialized
-PASS Q11 - all automated checks succeeded
+PASS Q11  |  All automated checks passed.
 
+CKA PRACTICE  /  Q12    kubernetes-admin@kubernetes
   OK   HTTPS listener and certificate reference
   INFO Local kind has no public address. Testing the Envoy Service directly.
   OK   Listener programmed and references resolved
   OK   Route accepted and references resolved
   OK   Preserved path and Service
-  OK   HTTP 200 on https://quay.harbor.test:22829/cargo
-  OK   Backend response contains harbor-manifest
-ingress.networking.k8s.io "dock" deleted from quay namespace
-  OK   HTTPS listener and certificate reference
-  INFO Local kind has no public address. Testing the Envoy Service directly.
-  OK   Listener programmed and references resolved
-  OK   Route accepted and references resolved
-  OK   Preserved path and Service
-  OK   HTTP 200 on https://quay.harbor.test:33136/cargo
+  OK   HTTP 200 on https://quay.harbor.test:41699/cargo
   OK   Backend response contains harbor-manifest
   OK   Old Ingress retired
-PASS Q12 - before and after cutover
+PASS Q12  |  All automated checks passed.
 
-Before applying the policy
-  OK   fleet/scanner reached the expected backend
-  OK   fleet/guest reached the expected backend
-  OK   visitor/scanner reached the expected backend
-After applying the policy
+CKA PRACTICE  /  Q13    kind-harbor-net
 amber.yaml: OK
 indigo.yaml: OK
 jade.yaml: OK
@@ -106,19 +114,20 @@ jade.yaml: OK
   OK   fleet/scanner reached the expected backend
   OK   fleet/guest blocked by timeout
   OK   visitor/scanner blocked by timeout
-PASS Q13 - all automated checks succeeded
+PASS Q13  |  All automated checks passed.
 
+CKA PRACTICE  /  Q14    kubernetes-admin@kubernetes
   OK   cert-manager/cert-manager has 1 updated, ready replicas
   OK   cert-manager/cert-manager-webhook has 1 updated, ready replicas
   OK   cert-manager/cert-manager-cainjector has 1 updated, ready replicas
   OK   definitions.txt matches current kubectl output
   OK   subject.txt matches current kubectl output
-PASS Q14 - all automated checks succeeded
+PASS Q14  |  All automated checks passed.
 
+CKA PRACTICE  /  Q15    kubernetes-admin@kubernetes
   OK   ConfigMap permits TLS 1.3 only
   OK   customs/checkpoint has 1 updated, ready replicas
-  OK   HTTP 200 on https://customs.harbor.test:54610/
+  OK   HTTP 200 on https://customs.harbor.test:41734/
   OK   Backend response contains harbor-secure
   OK   TLS 1.2 rejected specifically by protocol version
-PASS Q15 - all automated checks succeeded
-
+PASS Q15  |  All automated checks passed.

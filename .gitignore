@@ -5,6 +5,9 @@
 *.pem
 *.kubeconfig
 q03/boot-before.txt
-q10/rendered.yaml
-q14/definitions.txt
-q14/subject.txt
+lab10/rendered.yaml
+lab14/definitions.txt
+lab14/subject.txt
+*/.practice-uid
+lab10/rendered.yaml.*.bak
+lab14/*.txt.*.bak

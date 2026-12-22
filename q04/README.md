@@ -1,12 +1,14 @@
 # Q04 · Budget three WordPress replicas
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Cluster capacity for three WordPress replicas. Use only a disposable environment.
 
 ```bash
-bash setup.sh 4
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q4 -o q4
+bash q4 --q
+bash q4 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 4
 The rollout must have three updated and ready replicas. Both request pairs and the unchanged limits must match.
 
 ```bash
-bash answer.sh 4
+bash q4 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q4 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 4` and `bash answer.sh 4` in the repository root. [Full-kit solution](solution.md)

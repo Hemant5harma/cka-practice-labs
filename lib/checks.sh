@@ -27,7 +27,7 @@ check_4() {
   expect "$(jp "{range .spec.template.spec.initContainers[*]}$fmt{end}" -n press deploy bulletin)" prepare/250m/256Mi/600m/512Mi 'Init requests and limits'
 }
 check_5() {
-  local commands writer reader va vb log1 log2
+  local commands writer reader va vb log1 log2 pod
   ready ledger recorder 1
   expect "$(gt '{{len .spec.template.spec.containers}}' -n ledger deploy recorder)" 2 'Two containers'
   commands='{.image}|{.command[*]}{range .args[*]}{" "}{@}{end}|{.env[*]}'
@@ -39,9 +39,12 @@ check_5() {
   vb=$(jp '{.spec.template.spec.containers[?(@.name=="reader")].volumeMounts[?(@.mountPath=="/var/log")].name}' -n ledger deploy recorder)
   [[ -n $va && $va == "$vb" ]] || die 'Both containers need the same mount at /var/log'
   expect "$(gt "{{range .spec.template.spec.volumes}}{{if eq .name \"$va\"}}{{range \$k, \$v := .}}{{if eq \$k \"emptyDir\"}}yes{{end}}{{end}}{{end}}{{end}}" -n ledger deploy recorder)" yes 'Shared emptyDir'
-  log1=$(k -n ledger logs deploy/recorder -c reader --tail=1)
+  pod=$(gt '{{range .items}}{{if not .metadata.deletionTimestamp}}{{.metadata.name}} {{end}}{{end}}' -n ledger pods -l app=recorder)
+  pod=${pod% }
+  [[ -n $pod && $pod != *' '* ]] || die 'Waiting for exactly one current recorder Pod. Retry after rollout.'
+  log1=$(k -n ledger logs "$pod" -c reader --tail=1)
   sleep 4
-  log2=$(k -n ledger logs deploy/recorder -c reader --tail=1)
+  log2=$(k -n ledger logs "$pod" -c reader --tail=1)
   [[ "$log2" =~ ^ship[[:space:]][0-9]+$ && "$log1" != "$log2" ]] || die 'Reader has no new timestamp. Check writer and mounts.'
   ok 'Log stream is advancing'
 }
@@ -83,17 +86,20 @@ check_8() {
   ok 'kiosk declares 80/TCP'
   expect "$(jp '{.spec.type}/{.spec.selector.app}/{range .spec.ports[*]}{.port}/{.targetPort}/{.protocol}{end}' -n lobby svc kiosk-public)" NodePort/kiosk/80/80/TCP 'NodePort selector and port mapping'
   nodeport=$(jp '{.spec.ports[0].nodePort}' -n lobby svc kiosk-public)
-  ip=$(jp '{.status.addresses[?(@.type=="InternalIP")].address}' node harbor15-control-plane)
+  ip=$(jp '{.items[0].status.addresses[?(@.type=="InternalIP")].address}' nodes)
   [[ $nodeport =~ ^[0-9]+$ && -n $ip ]] || die 'Missing node IP or allocated port'
   probe lobby probe "http://$ip:$nodeport/" 'Welcome to nginx'
 }
 check_9() {
   local base
   base=$(highest_priority)
+  expect "$(jp '{.value}' priorityclass harbor-routine)" 310 'Original routine priority'
+  expect "$(jp '{.value}' priorityclass harbor-urgent)" 820 'Original urgent priority'
   expect "$(jp '{.value}/{.preemptionPolicy}' priorityclass harbor-expedite)" "$((base-1))/PreemptLowerPriority" 'Priority value and preemption'
   [[ "$(jp '{.globalDefault}' priorityclass harbor-expedite)" != true ]] || die 'Class must be non-default'
   ready dispatch courier 1
   expect "$(jp '{.spec.template.spec.priorityClassName}' -n dispatch deploy courier)" harbor-expedite 'New priority on courier'
   expect "$(jp '{.metadata.generation}/{.spec.replicas}' -n dispatch deploy board)" 1/1 'Board unchanged'
+  ready dispatch board 1
 }
 

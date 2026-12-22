@@ -1,12 +1,14 @@
 # Q07 · Change the default storage class
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Fresh kind cluster with the standard local-path class. Use only a disposable environment.
 
 ```bash
-bash setup.sh 7
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q7 -o q7
+bash q7 --q
+bash q7 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 7
 The checker requires exactly one default, the right binding mode, the original standard class and a ready provisioner.
 
 ```bash
-bash answer.sh 7
+bash q7 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q7 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 7` and `bash answer.sh 7` in the repository root. [Full-kit solution](solution.md)

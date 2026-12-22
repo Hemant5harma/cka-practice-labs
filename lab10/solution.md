@@ -25,9 +25,9 @@ Confirm the rendered file is nonempty. Expect zero CRD definitions. A zero-match
 opts=(--version 7.7.3 --namespace bridge
       --set crds.install=false)
 helm template captain argo/argo-cd "${opts[@]}" \
-  > q10/rendered.yaml
-wc -l q10/rendered.yaml
-grep -c '^kind: CustomResourceDefinition' q10/rendered.yaml
+  > lab10/rendered.yaml
+wc -l lab10/rendered.yaml
+grep -c '^kind: CustomResourceDefinition' lab10/rendered.yaml
 
 helm install captain argo/argo-cd "${opts[@]}"
 ```

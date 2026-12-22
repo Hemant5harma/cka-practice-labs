@@ -1,12 +1,14 @@
 # Q05 · Stream a cargo journal
 
-**Environment**   kind-harbor15
-
-Run once from the repository root.
+**Standalone lab** · Existing practice cluster. Use only a disposable environment.
 
 ```bash
-bash setup.sh 5
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q5 -o q5
+bash q5 --q
+bash q5 --s
 ```
+
+[Environment and setup details](../README.md#pick-any-question)
 
 ## Assignment
 
@@ -19,7 +21,7 @@ bash setup.sh 5
 The checker compares the mounts, writer and reader, then samples the output twice. The timestamp must advance.
 
 ```bash
-bash answer.sh 5
+bash q5 --c
 ```
 
-[Read the guided solution](solution.md) after your attempt.
+Read the worked solution with `bash q5 --so`. For the [full kit](../README.md#full-repository-workflow), use `bash setup.sh 5` and `bash answer.sh 5` in the repository root. [Full-kit solution](solution.md)
