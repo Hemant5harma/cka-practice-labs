@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: channel
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: channel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      containers:
+      - name: probe
+        image: busybox:1.37
+        command:
+        - sleep
+        - '86400'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pier
+  namespace: channel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pier
+  template:
+    metadata:
+      labels:
+        app: pier
+    spec:
+      containers:
+      - name: pier
+        image: nginx:1.27-alpine

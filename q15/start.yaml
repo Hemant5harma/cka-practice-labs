@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customs
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gate-config
+  namespace: customs
+data:
+  nginx.conf: "events {}\nhttp {\n  server {\n    listen 443 ssl;\n    ssl_certificate\
+    \ /run/tls/tls.crt;\n    ssl_certificate_key /run/tls/tls.key;\n    ssl_protocols\
+    \ TLSv1.2 TLSv1.3;\n    location / { return 200 \"harbor-secure\"; }\n  }\n\
+    }\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkpoint
+  namespace: customs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkpoint
+  template:
+    metadata:
+      labels:
+        app: checkpoint
+    spec:
+      containers:
+      - name: checkpoint
+        image: nginx:1.27-alpine
+        volumeMounts:
+        - name: cfg
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+        - name: identity
+          mountPath: /run/tls
+          readOnly: true
+      volumes:
+      - name: cfg
+        configMap:
+          name: gate-config
+      - name: identity
+        secret:
+          secretName: customs-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkpoint
+  namespace: customs
+spec:
+  type: ClusterIP
+  selector:
+    app: checkpoint
+  ports:
+  - port: 443
+    targetPort: 443
+    protocol: TCP

@@ -1,0 +1,10 @@
+.harbor.*/
+.node-test.*/
+*.deb
+*.key
+*.pem
+*.kubeconfig
+q03/boot-before.txt
+q10/rendered.yaml
+q14/definitions.txt
+q14/subject.txt

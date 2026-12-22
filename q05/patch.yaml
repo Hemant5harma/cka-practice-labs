@@ -1,0 +1,20 @@
+spec:
+  template:
+    spec:
+      volumes:
+      - name: journal
+        emptyDir: {}
+      containers:
+      - name: recorder
+        volumeMounts:
+        - name: journal
+          mountPath: /var/log
+      - name: reader
+        image: busybox:1.37
+        command:
+        - /bin/sh
+        - -c
+        - tail -n+1 -f /var/log/cargo.log
+        volumeMounts:
+        - name: journal
+          mountPath: /var/log

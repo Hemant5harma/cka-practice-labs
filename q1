@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Harbor 15 | Q01. Standalone Bash edition. No repository files required.
+set -euo pipefail
+umask 077
+case "$OSTYPE" in msys*|cygwin*) export MSYS2_ARG_CONV_EXCL='*' ;; esac
+
+fail() { printf 'Q01: %s\n' "$*" >&2; exit 1; }
+show() {
+  cat <<'TASK'
+Q01 | Scale a forecast service
+Create an HPA called forecast-scale for the forecast Deployment in tide.
+Keep 2-5 replicas, target 60% average CPU utilization, and stabilize
+downscaling over 45 seconds. Check a real CPU reading and the rollout.
+Run "bash q1 check" when you are ready.
+TASK
+}
+usage() {
+  cat <<'HELP'
+bash q1 show    Read the exercise without connecting to a cluster.
+bash q1 init    Create a local kind cluster named harbor15 and set up Q01.
+bash q1         Set up Q01 on the existing kind-harbor15 context.
+bash q1 check   Grade live resources without changing them.
+bash q1 solve   Apply the reference HPA to an untouched exercise.
+For init, run in an empty directory and first export KUBECONFIG="$PWD/main.kubeconfig".
+Keep that variable set for kubectl and the checker.
+HELP
+}
+action=${1:-setup}
+(( $# <= 1 )) || { usage >&2; exit 2; }
+case $action in
+  show) show; exit 0;;
+  help|-h|--help) usage; exit 0;;
+  init|setup|check|solve) ;;
+  *) usage >&2; exit 2;;
+esac
+command -v kubectl >/dev/null || fail 'kubectl is required for the practical.'
+ctx=kind-harbor15
+if [[ $action == init ]]; then
+  command -v kind >/dev/null || fail 'Install kind and start Docker, or use a prepared kind-harbor15 cluster.'
+  [[ ${KUBECONFIG:-} == "$PWD/main.kubeconfig" ]] ||
+    fail 'Run export KUBECONFIG="$PWD/main.kubeconfig" in a new lab folder first.'
+  [[ ! -e main.kubeconfig && ! -L main.kubeconfig ]] ||
+    fail 'Existing main.kubeconfig found. Use bash q1 to prepare an existing cluster.'
+  kind create cluster --name harbor15 --image kindest/node:v1.34.0 \
+    --kubeconfig main.kubeconfig --wait 180s
+  action=setup
+fi
+# Use a native path for Windows executables invoked from Git Bash.
+if [[ $OSTYPE == msys* && ${KUBECONFIG:-} == "$PWD/main.kubeconfig" ]]; then
+  KUBECONFIG="$(pwd -W)/main.kubeconfig"
+  export KUBECONFIG
+fi
+k() { kubectl --context "$ctx" "$@"; }
+current=$(kubectl config current-context) || fail 'No active cluster. Run bash q1 help.'
+[[ $current == "$ctx" ]] || fail "Expected $ctx, got $current. Run bash q1 help."
+k get node harbor15-control-plane -o name >/dev/null
+case $action in
+  setup)
+    existing=$(k get ns tide --ignore-not-found -o name)
+    [[ -z $existing ]] || fail 'Namespace tide already exists. Resume your attempt with bash q1 show or bash q1 check.'
+    metrics=$(k -n kube-system get deployment metrics-server --ignore-not-found -o name)
+    if [[ -z "$metrics" ]]; then
+      k create -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.0/components.yaml
+      # Only for this isolated kind lab with self-signed kubelet certificates.
+      k -n kube-system patch deploy metrics-server --type=json \
+        -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+    fi
+    k create -f - <<'START'
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tide
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecast
+  namespace: tide
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: forecast}
+  template:
+    metadata:
+      labels: {app: forecast}
+    spec:
+      containers:
+      - name: forecast
+        image: nginx:1.27-alpine
+        resources:
+          requests: {cpu: 100m, memory: 32Mi}
+START
+    k -n tide rollout status deploy/forecast --timeout=300s
+    k -n kube-system rollout status deploy/metrics-server --timeout=300s
+    show
+    ;;
+  solve)
+    k -n tide get deploy forecast -o name >/dev/null
+    k create -f - <<'HPA'
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: forecast-scale
+  namespace: tide
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: forecast}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target: {type: Utilization, averageUtilization: 60}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 45
+HPA
+    echo 'Reference HPA created. Allow time for CPU metrics, then run bash q1 check.'
+    ;;
+  check)
+    hpa() { k -n tide get hpa forecast-scale -o "jsonpath=$1"; }
+    target=$(hpa '{.spec.scaleTargetRef.apiVersion}/{.spec.scaleTargetRef.kind}/{.spec.scaleTargetRef.name}')
+    [[ $target == apps/v1/Deployment/forecast ]] || fail 'Target must be apps/v1 Deployment forecast.'
+    echo '  OK  Target'
+    bounds=$(hpa '{.spec.minReplicas}/{.spec.maxReplicas}/{.spec.behavior.scaleDown.stabilizationWindowSeconds}')
+    [[ $bounds == 2/5/45 ]] || fail "Expected min/max/window 2/5/45, got $bounds."
+    echo '  OK  Bounds and stabilization'
+    metric=$(hpa '{range .spec.metrics[*]}{.type}/{.resource.name}/{.resource.target.type}/{.resource.target.averageUtilization}{end}')
+    [[ $metric == Resource/cpu/Utilization/60 ]] || fail 'Expected one CPU utilization target of 60%.'
+    echo '  OK  CPU target'
+    cpu=$(hpa '{.status.conditions[?(@.type=="ScalingActive")].status}/{.status.currentMetrics[?(@.resource.name=="cpu")].resource.current.averageUtilization}')
+    [[ $cpu =~ ^True/[0-9]+$ ]] || fail 'No active CPU reading yet. Check kubectl -n tide describe hpa and retry.'
+    echo "  OK  Live CPU ${cpu#*/}%"
+    k -n tide rollout status deployment/forecast --timeout=60s
+    row=$(k -n tide get deploy forecast -o 'jsonpath={.spec.replicas}/{.status.readyReplicas}/{.status.updatedReplicas}/{.status.availableReplicas}')
+    count=${row%%/*}
+    [[ $count =~ ^[2-5]$ && $row == "$count/$count/$count/$count" ]] || fail "Desired/ready/updated/available: $row. Wait for scaling and retry."
+    echo "PASS Q01 - $count ready replicas"
+    ;;
+esac
+

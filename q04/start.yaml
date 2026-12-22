@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: press
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bulletin
+  namespace: press
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bulletin
+  template:
+    metadata:
+      labels:
+        app: bulletin
+    spec:
+      containers:
+      - name: bulletin
+        image: wordpress:6.8-apache
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 600m
+            memory: 512Mi
+      initContainers:
+      - name: prepare
+        image: busybox:1.37
+        command:
+        - sh
+        - -c
+        - echo prepared
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 600m
+            memory: 512Mi

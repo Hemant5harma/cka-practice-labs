@@ -1,0 +1,36 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: breakwater
+  namespace: quay
+spec:
+  gatewayClassName: harbor-eg
+  listeners:
+  - name: secure
+    hostname: quay.harbor.test
+    port: 443
+    protocol: HTTPS
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: quay-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cargo
+  namespace: quay
+spec:
+  parentRefs:
+  - name: breakwater
+    sectionName: secure
+  hostnames:
+  - quay.harbor.test
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /cargo
+    backendRefs:
+    - name: manifest
+      port: 8091

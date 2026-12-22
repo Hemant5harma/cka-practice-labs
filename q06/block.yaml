@@ -1,0 +1,11 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: close-pier
+  namespace: channel
+spec:
+  podSelector:
+    matchLabels:
+      app: pier
+  policyTypes:
+  - Ingress
