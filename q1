@@ -128,7 +128,7 @@ HPA
     metric=$(hpa '{range .spec.metrics[*]}{.type}/{.resource.name}/{.resource.target.type}/{.resource.target.averageUtilization}{end}')
     [[ $metric == Resource/cpu/Utilization/60 ]] || fail 'Expected one CPU utilization target of 60%.'
     echo '  OK  CPU target'
-    cpu=$(hpa '{.status.conditions[?(@.type=="ScalingActive")].status}/{.status.currentMetrics[?(@.resource.name=="cpu")].resource.current.averageUtilization}')
+    cpu=$(k -n tide get hpa forecast-scale -o go-template='{{range .status.conditions}}{{if eq .type "ScalingActive"}}{{.status}}{{end}}{{end}}/{{range .status.currentMetrics}}{{with .resource}}{{if eq .name "cpu"}}{{.current.averageUtilization}}{{end}}{{end}}{{end}}')
     [[ $cpu =~ ^True/[0-9]+$ ]] || fail 'No active CPU reading yet. Check kubectl -n tide describe hpa and retry.'
     echo "  OK  Live CPU ${cpu#*/}%"
     k -n tide rollout status deployment/forecast --timeout=60s

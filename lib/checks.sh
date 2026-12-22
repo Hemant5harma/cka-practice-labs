@@ -6,7 +6,7 @@ check_1() {
   fields=$(jp '{.spec.minReplicas}/{.spec.maxReplicas}/{.spec.behavior.scaleDown.stabilizationWindowSeconds}' -n tide hpa forecast-scale)
   expect "$fields" '2/5/45' 'Minimum, maximum and downscale window'
   expect "$(jp '{range .spec.metrics[*]}{.type}/{.resource.name}/{.resource.target.type}/{.resource.target.averageUtilization}{end}' -n tide hpa forecast-scale)" Resource/cpu/Utilization/60 'CPU utilization target'
-  cpu=$(jp '{.status.conditions[?(@.type=="ScalingActive")].status}/{.status.currentMetrics[?(@.resource.name=="cpu")].resource.current.averageUtilization}' -n tide hpa forecast-scale)
+  cpu=$(gt '{{range .status.conditions}}{{if eq .type "ScalingActive"}}{{.status}}{{end}}{{end}}/{{range .status.currentMetrics}}{{with .resource}}{{if eq .name "cpu"}}{{.current.averageUtilization}}{{end}}{{end}}{{end}}' -n tide hpa forecast-scale)
   [[ $cpu =~ ^True/[0-9]+$ ]] || die 'No active CPU reading yet. Inspect kubectl -n tide describe hpa and kubectl top pods.'
   ok "CPU reading ${cpu#*/}%"
   ready tide forecast
