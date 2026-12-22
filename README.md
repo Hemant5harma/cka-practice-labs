@@ -6,24 +6,31 @@ Fifteen original port-operations exercises for learning Kubernetes administratio
 
 ## Try Q1 with one Bash file
 
-Use a new folder and a running Docker engine with Linux containers. Have Bash, curl, kind and kubectl available. No repository clone or extra scripting packages are needed.
+Open a fresh [Killercoda Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes) or another disposable practice cluster. Use its existing terminal with Bash, curl and a working kubectl. **Download again if you have the old version.**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q1 -o q1
-bash q1 show
-export KUBECONFIG="$PWD/main.kubeconfig"
-bash q1 init
+bash q1 --setup
 ```
 
-The last command creates an isolated kind cluster named `harbor15`, adds Metrics Server and starts the forecast workload. **If you already have the dedicated `kind-harbor15` context active, skip the last two lines and run `bash q1` instead.** Setup stops if the namespace already exists.
+Check the context printed on screen. If the cluster has no Metrics API, type `y` to allow the lab to install [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) for this playground. It creates cluster-wide permissions and skips kubelet certificate verification. Use only on a disposable lab. Existing metrics installations are left alone.
 
-Try the assignment with kubectl, then run the live checker.
+When the question appears, solve it with kubectl. Then run
 
 ```bash
-bash q1 check
+bash q1 --check
 ```
 
-To demonstrate the reference answer on an untouched setup, run `bash q1 solve`. Allow time for the HPA to receive CPU metrics, then repeat the check. The script never submits a solution during setup or grading. Keep the generated kubeconfig private. Restore the same KUBECONFIG in new terminals. See [reset instructions](#resetting-a-lab) when finished.
+The checker reads live resources and scores seven items. It waits briefly for CPU samples and replica readiness. A pending result means you can check again after the controller catches up.
+
+| Command | What it does |
+|---|---|
+| `bash q1 --question` | Show the assignment again |
+| `bash q1 --solution` | Print an explained solution without applying it |
+| `bash q1 --reset` | After confirmation, remove the named answer and recreate the starter Deployment |
+| `bash q1 --help` | List commands |
+
+Repeating setup preserves your attempt. Q1 uses the `tide` namespace and stops if another exercise owns it. Reset leaves Metrics Server and unrelated resources in place. No kind, Docker, repository clone or kubeconfig changes are needed for this version.
 
 ## All 15 exercises
 
@@ -34,7 +41,7 @@ git clone https://github.com/Hemant5harma/cka-practice-labs.git
 cd cka-practice-labs
 ```
 
-If you started with the standalone Q1 script, keep its kubeconfig and cluster. Continue with question 2 using `bash setup.sh 2`. The full kit also accepts `bash answer.sh 1` for the same Q1 attempt.
+The remaining instructions cover the full kit, which uses dedicated clusters. For standalone Q1 on a playground, you can stop here.
 
 Use Bash on Linux or Git Bash on Windows. The scripts use Bash and standard shell tools. You can start with the question files immediately. Open a terminal in the extracted folder containing lab.sh.
 

@@ -1,14 +1,13 @@
 # Q01 · Scale a forecast service
 
-**Environment**   kind-harbor15
-
-**[Download the standalone Bash file](https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q1)** and follow the [one-file quick start](../README.md#try-q1-with-one-bash-file) to practice without cloning the repository.
-
-If you have the full repository and a prepared cluster, run once from the repository root.
+Open a disposable Kubernetes playground and run these commands in its terminal.
 
 ```bash
-bash setup.sh 1
+curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q1 -o q1
+bash q1 --setup
 ```
+
+If prompted, approve the lab-only Metrics Server installation with `y` on a disposable cluster. [Setup details](../README.md#try-q1-with-one-bash-file)
 
 ## Assignment
 
@@ -21,7 +20,9 @@ bash setup.sh 1
 The checker reads the target, replica range, CPU policy and stabilization window, then requires live CPU metrics and a ready Deployment.
 
 ```bash
-bash answer.sh 1
+bash q1 --check
 ```
+
+Run `bash q1 --solution` for a printable example. If you are using the full kind kit instead, use `bash setup.sh 1` and `bash answer.sh 1` in the repository root.
 
 [Read the guided solution](solution.md) after your attempt.
