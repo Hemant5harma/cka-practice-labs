@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: autoscale
+  labels: {cka-lab: q1}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apache-server
+  labels: {cka-lab: q1}
+  namespace: autoscale
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apache-server
+  template:
+    metadata:
+      labels:
+        app: apache-server
+    spec:
+      containers:
+      - name: apache-server
+        image: httpd:2.4-alpine
+        resources:
+          requests:
+            cpu: 100m
+            memory: 32Mi

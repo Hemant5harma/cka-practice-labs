@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: priority
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: routine
+value: 310
+globalDefault: false
+description: Practice workload
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: urgent
+value: 820
+globalDefault: false
+description: Practice workload
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: busybox-logger
+  namespace: priority
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-logger
+  template:
+    metadata:
+      labels:
+        app: busybox-logger
+    spec:
+      containers:
+      - name: busybox-logger
+        image: busybox:1.37
+        resources:
+          requests: {cpu: 50m, memory: 32Mi}
+        command:
+        - sh
+        - -c
+        - while true; do date; sleep 10; done
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: other-app
+  namespace: priority
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: other-app
+  template:
+    metadata:
+      labels:
+        app: other-app
+    spec:
+      priorityClassName: routine
+      containers:
+      - name: other-app
+        image: nginx:1.27-alpine
+        resources:
+          requests: {cpu: 100m, memory: 64Mi}

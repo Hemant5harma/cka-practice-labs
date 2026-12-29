@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: relative-fawn
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wordpress
+  namespace: relative-fawn
+spec:
+  strategy:
+    type: Recreate
+  replicas: 3
+  selector:
+    matchLabels:
+      app: wordpress
+  template:
+    metadata:
+      labels:
+        app: wordpress
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: NODE_LABEL
+      containers:
+      - name: wordpress
+        image: wordpress:6.8-apache
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: CPU_LIMIT
+            memory: MEM_LIMIT
+      initContainers:
+      - name: prepare
+        image: busybox:1.37
+        command:
+        - sh
+        - -c
+        - echo prepared
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: CPU_LIMIT
+            memory: MEM_LIMIT

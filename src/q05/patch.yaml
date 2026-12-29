@@ -1,0 +1,20 @@
+spec:
+  template:
+    spec:
+      volumes:
+      - name: journal
+        emptyDir: {}
+      containers:
+      - name: synergy-leverager
+        volumeMounts:
+        - name: journal
+          mountPath: /var/log
+      - name: sidecar
+        image: busybox:stable
+        command:
+        - /bin/sh
+        - -c
+        - tail -n+1 -f /var/log/synergy-leverager.log
+        volumeMounts:
+        - name: journal
+          mountPath: /var/log

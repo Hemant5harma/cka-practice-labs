@@ -4,10 +4,7 @@
 *.key
 *.pem
 *.kubeconfig
-q03/boot-before.txt
-lab10/rendered.yaml
-lab14/definitions.txt
-lab14/subject.txt
-*/.practice-uid
-lab10/rendered.yaml.*.bak
-lab14/*.txt.*.bak
+
+# Standalone lab scratch folders, separate from the maintained files in src/.
+/q0[1-9]/
+/lab1[0-5]/
