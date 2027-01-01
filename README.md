@@ -1,11 +1,34 @@
 # CKA practice labs
 
-Pick one question and paste its setup command in a fresh terminal. Each download contains the starter, assignment, hints, worked solution and grader. You can practice a single question without cloning the repository.
+Practice 15 Kubernetes administration tasks, from autoscaling Apache to migrating an Ingress to the Gateway API. Each lab is a standalone Bash script with a starter, two hints, a worked solution and a grader.
+
+[Choose a lab](#pick-a-question) · [Offline slides](#offline-slides) · [Build and test](#build-and-test)
+
+## Start your first lab
+
+Choose a disposable environment. Some exercises change cluster-wide resources or host settings.
 
 - **Q3 and Q6** use a fresh [Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu) with Docker.
 - **All other questions** use the control-plane terminal of a [Killercoda Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes) or a disposable cluster with working kubectl. Q13 needs NetworkPolicy enforcement.
 
-Use Bash, wget and a writable folder. Review the context and prompts before confirming setup. These labs can create cluster-wide resources. Use a fresh playground for each independent attempt.
+For a first attempt, open the Kubernetes playground and run this in a fresh, writable folder. It downloads only [Q5](#q5), prepares the log-writing Deployment and prints the assignment.
+
+```bash
+wget -nv -O q5 https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q5 && bash q5 setup
+```
+
+Add the sidecar described in the assignment, then run `bash q5 check` in the same folder. Try `bash q5 hint` if you get stuck.
+
+## Offline slides
+
+Download the HTML file and open it in a browser. Each deck works offline.
+
+| Deck | When to use it |
+| --- | --- |
+| [CKA Practice](docs/index.html) | Follow the current `q1`–`q15` scripts. Q1 starts with Apache in the `autoscale` namespace. |
+| [Harbor 15](index.html) | Revisit the original scenarios. Q1 uses the `forecast` Deployment in `tide`. Resource names and tasks differ from the current labs. |
+
+Use **←** and **→** to move between slides, **M** for chapters, **N** for presenter notes, **F** for fullscreen and **H** to toggle controls.
 
 ## Pick a question
 
@@ -29,7 +52,7 @@ Use Bash, wget and a writable folder. Review the context and prompts before conf
 
 ## Practice in the same terminal
 
-Use a fresh folder. The download saves a script named `q5` for Q5. Setup prepares the exercise and prints the question. Check the context before confirming any cluster-wide changes. Keep the same folder and cluster for the whole attempt.
+Replace `5` with your question number. Keep the same folder and cluster for the whole attempt. Setup saves the Kubernetes namespace ID in the lab folder so the grader can recognize your attempt.
 
 ```bash
 bash q5             # Read the question again
@@ -42,19 +65,11 @@ bash q5 setup       # Resume an existing attempt
 bash q5 help        # Show commands and shortcuts
 ```
 
-Replace `5` with your question number. Fix any failed items and run `check` again. Allow time for images and rollouts. A score of 100% means all automated checks passed. The older shortcuts `--q`, `--s`, `--c`, `--so`, `--r` and `--h` still work.
+Each check reports `[PASS]`, `[FAIL]` or `[WAIT]`. Fix failed items, allow time for pending rollouts and run `check` again. A score of 100% means all automated checks passed. The shortcuts `--q`, `--s`, `--c`, `--so`, `--r` and `--h` still work.
+
+**Starting over?** Reset asks before discarding an answer. Q3, Q6 and Q11 give recovery instructions to protect host settings, networking and data. Shared controllers stay installed. Use a fresh playground and folder for a clean start.
 
 **Already have the script locally?** Run `bash q5 setup` directly. If wget is unavailable, use `curl -fsSL https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q5 -o q5 && bash q5 setup`.
-
-## Try a local revision in Killercoda
-
-If you have this checkout on Linux with Wayland, copy Q2 from the repository root with this command.
-
-```bash
-bash src/build.sh --paste 2 | wl-copy
-```
-
-Paste into a fresh Killercoda terminal and press Enter. This transfers your local `q2` script as compressed text and runs setup. Replace `2` with any number from 1 to 15. You can use another clipboard tool or omit `| wl-copy` and copy the printed line. Rebuild after editing the source files.
 
 ## Copy one setup command from GitHub
 
@@ -186,8 +201,34 @@ wget -nv -O q14 https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs
 wget -nv -O q15 https://raw.githubusercontent.com/Hemant5harma/cka-practice-labs/main/q15 && bash q15 setup
 ```
 
-## Reset and further reading
+## Build and test
 
-Reset asks before discarding an answer. Q3, Q6 and Q11 give recovery instructions to protect host settings, networking and data. Shared controllers stay installed. Use a new playground for a completely clean start.
+The scripts `q1` through `q15` at the repository root are generated downloads. Edit the source files below and commit the rebuilt scripts alongside your changes.
 
-See the [offline teaching deck](docs/index.html) and [testing and maintenance notes](docs/VALIDATION.md).
+| Path | Contents |
+| --- | --- |
+| [src/q01](src/q01) through [src/q15](src/q15) | Each lab’s assignment, hints and grader in `lab.sh`, plus its solution guide and any manifests |
+| [src/lib](src/lib) | Shared commands, grading helpers and cluster checks |
+| [src/build.sh](src/build.sh) | Builds the standalone scripts and generates paste commands |
+| [src/solve.sh](src/solve.sh) | Instructor tool that applies reference changes after confirmation. Use `bash q5 solution` to read an answer without applying it. |
+| [tests](tests) | Offline checks for the generated scripts and simulated grading scenarios |
+
+From the repository root, rebuild the lab you edited or rebuild all 15, then run the offline tests.
+
+```bash
+bash src/build.sh 5   # Rebuild only Q5
+bash src/build.sh     # Rebuild all 15 labs
+bash tests/run.sh     # Check the generated scripts and run offline tests
+```
+
+### Try a local revision in Killercoda
+
+After rebuilding, generate a command that transfers your local script to a fresh playground without publishing it to GitHub.
+
+```bash
+bash src/build.sh --paste 5
+```
+
+Copy the printed line into the playground terminal and press Enter. It recreates `q5` and runs setup. On Wayland, use `bash src/build.sh --paste 5 | wl-copy` to copy the line directly.
+
+See the [validation notes](docs/VALIDATION.md) for test dependencies, per-lab results and steps to verify a lab on a disposable cluster.
